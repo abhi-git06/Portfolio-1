@@ -67,7 +67,7 @@ function ProjectCard({ project, index }) {
     <article className={`project-card tone-${project.tone} ${project.title.length > 38 ? 'project-long' : ''}`} style={{ '--project-i': index }} data-reveal>
       <div className="project-copy">
         <div className="project-kicker"><span>{project.number} / 06</span><span>{project.category}</span></div>
-        <div>
+        <div className="project-title-block">
           <p className="project-context">{project.context}</p>
           <h3>{project.title}</h3>
         </div>

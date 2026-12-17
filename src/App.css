@@ -342,7 +342,8 @@ html[data-motion='off'] .ticker-track { animation: none; }
 [data-theme='light'] .section-paper { border-block: 1px solid var(--line); }
 .project-copy { display: flex; flex-direction: column; justify-content: space-between; gap: 22px; min-width: 0; }
 .project-kicker { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; padding-bottom: 14px; border-bottom: 1px solid var(--card-line); }
-.project-kicker span:first-child { font-weight: 600; }
+.project-kicker span:first-child { font-weight: 600; white-space: nowrap; flex: none; }
+.project-kicker span:last-child { text-align: right; }
 .project-context { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--card-muted); margin-bottom: 12px; }
 .project-card h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.2rem, 4.2vw, 4.4rem); line-height: 0.98; letter-spacing: -0.025em; overflow-wrap: anywhere; }
 .project-card.project-long h3 { font-size: clamp(1.9rem, 3.3vw, 3.4rem); }
@@ -613,8 +614,15 @@ html[data-motion='off'] .project-visual *, html[data-motion='off'] .project-visu
   .hero-statement, .about-intro, .about-grid, .work-heading, .skills-heading { grid-template-columns: 1fr; }
   .profile-figure { max-width: 420px; }
   .project-card { position: relative; top: auto; grid-template-columns: 1fr; min-height: 0; box-shadow: none; }
-  .project-visual-wrap { order: -1; }
-  .project-visual { min-height: 300px; }
+  .project-card { display: flex; flex-direction: column; gap: 22px; }
+  .project-copy { display: contents; }
+  .project-kicker { order: 1; }
+  .project-title-block { order: 2; }
+  .project-visual-wrap { order: 3; }
+  .project-description { order: 4; }
+  .project-tech { order: 5; }
+  .project-link { order: 6; }
+  .project-visual { min-height: 260px; }
   .skill-item > button { grid-template-columns: 1fr 40px; }
   .skill-item > button span { grid-column: 1 / -1; }
   .skill-item > button strong { grid-column: 1; grid-row: 2; }
