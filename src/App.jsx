@@ -371,7 +371,7 @@ export default function App() {
                 </div>
               </div>
             </div>
-            <a className="hero-scroll" href="#about"><span>SCROLL TO DISCOVER</span><i>↓</i></a>
+            <div className="hero-scroll" aria-hidden="true"><span>SCROLL TO DISCOVER</span><i>↓</i></div>
           </div>
         </section>
 
