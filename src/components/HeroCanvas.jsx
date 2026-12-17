@@ -1,5 +1,8 @@
 import { useEffect, useRef } from 'react'
 
+// Scales every dot and line. 1 = original size, 1.5 = a clear step up.
+const SIZE = 1.5
+
 const SECTION_SELECTOR = '.hero, .ticker, .section-paper, .section-dark, .contact'
 
 const toneOf = (el) => {
@@ -50,7 +53,8 @@ export default function HeroCanvas({ enabled, theme = 'dark' }) {
         y: Math.random() * height,
         vx: (Math.random() - 0.5) * 0.16,
         vy: (Math.random() - 0.5) * 0.16,
-        r: i % 9 === 0 ? 2 : 1,
+        hot: i % 9 === 0,
+        r: (i % 9 === 0 ? 2 : 1) * SIZE,
       }))
       sections = Array.from(document.querySelectorAll(SECTION_SELECTOR)).map((el) => ({ el, tone: toneOf(el) }))
     }
@@ -95,7 +99,7 @@ export default function HeroCanvas({ enabled, theme = 'dark' }) {
 
     const paintRegion = (tone) => {
       const p = palette[tone]
-      ctx.lineWidth = 0.7
+      ctx.lineWidth = 0.7 * SIZE
       for (const [a, b, f] of links) {
         ctx.beginPath()
         ctx.moveTo(a.x, a.y)
@@ -111,13 +115,13 @@ export default function HeroCanvas({ enabled, theme = 'dark' }) {
             ctx.moveTo(node.x, node.y)
             ctx.lineTo(mouse.x, mouse.y)
             ctx.strokeStyle = `rgba(${p.hot}, ${p.mouse * (1 - distance / 180)})`
-            ctx.lineWidth = 0.8
+            ctx.lineWidth = 0.8 * SIZE
             ctx.stroke()
           }
         }
         ctx.beginPath()
         ctx.arc(node.x, node.y, node.r, 0, Math.PI * 2)
-        ctx.fillStyle = node.r > 1 ? `rgba(${p.hot}, 0.65)` : `rgba(${p.rgb}, ${p.dot})`
+        ctx.fillStyle = node.hot ? `rgba(${p.hot}, 0.65)` : `rgba(${p.rgb}, ${p.dot})`
         ctx.fill()
       }
     }
