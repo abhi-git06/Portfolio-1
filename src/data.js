@@ -4,6 +4,9 @@ export const LINKS = {
   github: 'https://github.com/abhi-git06',
   linkedin: 'https://www.linkedin.com/in/abhishek-s-149762342/',
   resume: '/Abhishek-S-Resume.pdf',
+  // Paste your free Web3Forms access key here (web3forms.com) so the contact form sends straight to your inbox.
+  // Leave it empty and the form opens the visitor's email app instead.
+  formKey: '',
 }
 
 export const PROJECTS = [
@@ -110,7 +113,6 @@ export const CERTIFICATIONS = [
   {
     title: 'NPTEL — Data Base Management System',
     date: 'MAR 2026',
-    score: '51%',
     id: 'NPTEL26CS39S553403478',
     detail: 'Relational databases, SQL, and database design principles.',
     link: 'https://drive.google.com/file/d/1XiA2MqQdnc4aQtPgfKAkl3jPV7c11LZm/view?usp=drive_link',
@@ -118,7 +120,6 @@ export const CERTIFICATIONS = [
   {
     title: 'NPTEL — Programming in Java (Elite)',
     date: 'OCT 2025',
-    score: '71%',
     id: 'NPTEL25CS110S175000506',
     detail: 'Object-oriented programming, data structures, and core Java concepts.',
     link: 'https://drive.google.com/file/d/1ELOrE4V-aOhTgcpSS6GUJArzoZC2oOjn/view?usp=drive_link',

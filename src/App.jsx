@@ -125,9 +125,16 @@ export default function App() {
       return saved ? saved === 'on' : !window.matchMedia('(prefers-reduced-motion: reduce)').matches
     } catch { return true }
   })
+  const [theme, setTheme] = useState(() => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'))
   const progressRef = useRef(null)
   const cursorDotRef = useRef(null)
   const cursorRingRef = useRef(null)
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try { localStorage.setItem('abhishek-portfolio-theme', theme) } catch { /* Storage is optional. */ }
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#f3f0e7' : '#11110f')
+  }, [theme])
 
   useEffect(() => {
     document.documentElement.dataset.motion = motion ? 'on' : 'off'
@@ -217,6 +224,25 @@ export default function App() {
     let ch = 34
     let target = null
     let visible = false
+    const BG_ACCENT = '.contact, .tone-accent'
+    const FILL_ACCENT = `${BG_ACCENT}, .button-accent, .header-contact, .profile-stamp`
+    const DARK_INSIDE = '.contact-cta, .project-visual'
+    const tone = (el) => {
+      const node = el instanceof Element ? el : null
+      frame.classList.toggle('on-accent', Boolean(node?.closest(BG_ACCENT)))
+      dot.classList.toggle('on-fill', Boolean(node?.closest(FILL_ACCENT)) && !node.closest(DARK_INSIDE))
+    }
+    let inHero = false
+    const refresh = (el) => {
+      const node = el instanceof Element ? el : null
+      tone(node)
+      inHero = Boolean(node?.closest('.hero'))
+      target = node ? node.closest(SELECTOR) : null
+      frame.classList.toggle('cursor-active', Boolean(target))
+      frame.classList.toggle('ring', inHero && !target)
+      if (target) label.textContent = labelFor(target)
+    }
+    const onScroll = () => { if (visible) refresh(document.elementFromPoint(mx, my)) }
     let raf
     document.documentElement.classList.add('custom-cursor')
     const move = (event) => {
@@ -227,17 +253,14 @@ export default function App() {
       dot.style.opacity = '1'
       frame.style.opacity = '1'
     }
-    const over = (event) => {
-      target = event.target.closest(SELECTOR)
-      frame.classList.toggle('cursor-active', Boolean(target))
-      if (target) label.textContent = labelFor(target)
-    }
+    const over = (event) => refresh(event.target)
     const leave = () => { visible = false; frame.style.opacity = '0'; dot.style.opacity = '0' }
     const render = () => {
-      let tx = mx - 17
-      let ty = my - 17
-      let tw = 34
-      let th = 34
+      const size = inHero && !target ? 40 : 34
+      let tx = mx - size / 2
+      let ty = my - size / 2
+      let tw = size
+      let th = size
       if (target && !document.contains(target)) target = null
       if (target) {
         const rect = target.getBoundingClientRect()
@@ -260,6 +283,7 @@ export default function App() {
     document.addEventListener('mousemove', move)
     document.addEventListener('mouseover', over)
     document.documentElement.addEventListener('mouseleave', leave)
+    window.addEventListener('scroll', onScroll, { passive: true })
     render()
     return () => {
       cancelAnimationFrame(raf)
@@ -267,6 +291,7 @@ export default function App() {
       document.removeEventListener('mousemove', move)
       document.removeEventListener('mouseover', over)
       document.documentElement.removeEventListener('mouseleave', leave)
+      window.removeEventListener('scroll', onScroll)
     }
   }, [motion])
 
@@ -295,12 +320,20 @@ export default function App() {
       <div className="cursor-dot" ref={cursorDotRef} aria-hidden="true" />
       <div className="cursor-ring" ref={cursorRingRef} aria-hidden="true"><i /><i /><i /><i /><span className="cursor-label" /></div>
 
+      <HeroCanvas enabled={motion} theme={theme} />
       <header className="site-header">
         <a className="brand" href="#top" aria-label="Abhishek S, back to top">AS<span>®</span></a>
         <nav className="desktop-nav" aria-label="Main navigation">
           {NAV_ITEMS.map(([label, id]) => <a key={id} href={`#${id}`} className={active === id ? 'nav-active' : ''}>{label}</a>)}
         </nav>
         <div className="header-actions">
+          <button className="theme-toggle" type="button" onClick={() => setTheme((value) => (value === 'dark' ? 'light' : 'dark'))} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>
+            {theme === 'dark' ? (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+            ) : (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>
+            )}
+          </button>
           <button className="motion-toggle" type="button" onClick={() => setMotion((value) => !value)} aria-pressed={motion} title="Toggle animations"><i className={motion ? 'motion-on' : ''} /><span>Motion {motion ? 'on' : 'off'}</span></button>
           <button className="header-contact" type="button" onClick={() => setContactOpen(true)}>Let’s talk <Arrow /></button>
           <button className="menu-toggle" type="button" onClick={() => setMenuOpen((value) => !value)} aria-expanded={menuOpen} aria-label="Toggle menu"><span /><span /></button>
@@ -317,7 +350,6 @@ export default function App() {
 
       <main id="main">
         <section className="hero" id="top">
-          <HeroCanvas enabled={motion} />
           <div className="hero-grid" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <i key={i} />)}</div>
           <div className="hero-inner shell">
             <div className="hero-meta hero-enter">
@@ -344,7 +376,7 @@ export default function App() {
         </section>
 
         <div className="ticker" aria-hidden="true"><div className="ticker-track">
-          {[0, 1].map((group) => <div className="ticker-group" key={group}>{['REACT', 'NODE.JS', 'TYPESCRIPT', 'POSTGRESQL', 'PYTHON', 'GOOGLE EARTH ENGINE', 'MEDIAPIPE', 'EXPRESS'].map((tech) => <span key={tech}>{tech}<i>✳</i></span>)}</div>)}
+          {[0, 1].map((group) => <div className="ticker-group" key={group}>{['REACT', 'NODE.JS', 'TYPESCRIPT', 'POSTGRESQL', 'PYTHON', 'GOOGLE EARTH ENGINE', 'MEDIAPIPE', 'EXPRESS'].map((tech) => <span key={tech}>{tech}<i /></span>)}</div>)}
         </div></div>
 
         <section className="about section-paper" id="about">
@@ -359,10 +391,10 @@ export default function App() {
             </div>
             <div className="about-grid">
               <figure className="profile-figure" data-reveal>
-                <div className="profile-image profile-placeholder" role="img" aria-label="Portrait placeholder"><span>AS</span><small>PHOTO COMING SOON</small></div>
+                <div className="profile-image profile-placeholder" role="img" aria-label="Portrait placeholder"><span>AS</span></div>
                 <figcaption><span>ABHISHEK S / 2026</span><span>CHENNAI, TAMIL NADU</span></figcaption>
                 <div className="profile-stamp" aria-hidden="true">
-                  <svg viewBox="0 0 120 120"><defs><path id="stamp-path" d="M60,60 m-43,0 a43,43 0 1,1 86,0 a43,43 0 1,1 -86,0" /></defs><text><textPath href="#stamp-path">OPEN TO INTERNSHIPS • LET’S CONNECT • </textPath></text></svg>
+                  <svg viewBox="0 0 120 120"><defs><path id="stamp-path" d="M60,60 m-43,0 a43,43 0 1,1 86,0 a43,43 0 1,1 -86,0" /></defs><text><textPath href="#stamp-path" textLength="262" lengthAdjust="spacing">OPEN TO INTERNSHIPS • LET’S CONNECT •</textPath></text></svg>
                   <span>AS</span>
                 </div>
               </figure>
@@ -414,7 +446,7 @@ export default function App() {
 
                 <div className="certifications" data-reveal>
                   <div className="cert-heading"><span>CERTIFICATIONS</span><span>NPTEL / 02</span></div>
-                  {CERTIFICATIONS.map((cert) => <a className="cert-row" key={cert.id} href={cert.link} target="_blank" rel="noreferrer"><div className="cert-date">{cert.date}</div><div><h3>{cert.title}</h3><p>{cert.detail}</p><span>{cert.id}</span></div><strong>{cert.score}</strong><Arrow /></a>)}
+                  {CERTIFICATIONS.map((cert) => <a className="cert-row" key={cert.id} href={cert.link} target="_blank" rel="noreferrer"><div className="cert-date">{cert.date}</div><div><h3>{cert.title}</h3><p>{cert.detail}</p><span>{cert.id}</span></div><Arrow /></a>)}
                 </div>
               </div>
             </div>
@@ -426,8 +458,11 @@ export default function App() {
             <SectionTag number="04" light>CAPABILITIES / LANGUAGES</SectionTag>
             <div className="skills-heading"><h2 data-reveal>A stack shaped by<br /><em>what I want to build.</em></h2><p data-reveal>From satellite imagery to database schemas, these are the tools I use to move an idea toward a working product.</p></div>
             <Skills />
-            <div className="languages" data-reveal>
-              {[['ENGLISH', 'Professional'], ['MALAYALAM', 'Native'], ['TAMIL', 'Fluent'], ['HINDI', 'Conversational']].map(([language, level], index) => <div key={language}><span>0{index + 1}</span><strong>{language}</strong><small>{level}</small></div>)}
+            <div className="languages-block" data-reveal>
+              <div className="languages-heading"><h3>Languages <em>I speak.</em></h3><p>Four languages, from native to conversational.</p></div>
+              <div className="languages">
+                {[['ENGLISH', 'Professional'], ['MALAYALAM', 'Native'], ['TAMIL', 'Fluent'], ['HINDI', 'Conversational']].map(([language, level], index) => <div key={language}><span>0{index + 1}</span><strong>{language}</strong><small>{level}</small></div>)}
+              </div>
             </div>
           </div>
         </section>
